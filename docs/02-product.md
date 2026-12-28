@@ -1,66 +1,93 @@
-# 02. Product Thinking｜投资者为什么需要这个产品？
+# 02. Product Thinking & Handover
 
-一名持有 Amazon 股票的投资者看到一家存储器工厂停产。他想知道这条消息是否值得跟进，担心的是 AWS 现有服务、扩容，还是未来产品上线。他很可能连中间隔着哪家芯片公司都不知道。
+_Initial product direction, assumptions and next steps_
 
-**产品目标是帮投资者判断哪些业务值得继续查、风险通过什么路径传导，以及哪条新信息会改变判断。** 一月先用一个真实供应网络和一次假设中断，检验这个分析过程。
+## 1. Purpose of this document
 
-## 用户打开产品后会看到什么
+Version 0.1 gives the developers a starting point for the 8 January 2027 prototype. [01 · Detailed Work Plan & Deliverables](01-plan.md) sets the sprint scope and responsibilities. Beyond this sprint, the PM team should independently test the assumptions below and decide what to keep, change or replace. The developers will update the specification accordingly.
 
-用户输入「Micron 停产会怎么影响 AWS？」界面显示分析截止日。系统先给出简短判断，再允许用户展开证据。以下以[案例 A](03-cases.md)为例。
+## 2. What problem are we trying to solve?
 
-| 用户想知道         | 理想回答应提供                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------- |
-| 哪项业务值得关注？ | 优先跟进新增 AI 算力的交付。现有服务是否会中断，还缺少运行与库存资料。                 |
-| 为什么？           | 展开存储器、GPU 和云实例之间的连接，每一步能查看原文、日期以及计划或已实施状态。       |
-| 什么会改变判断？   | 若停产工厂不生产相关存储器，这条风险路径就失去前提。还应核对替代供应、实际采购和库存。 |
-| 当时能知道多少？   | 把截止日调到关键公告发布前，系统指出当时缺失的证据。                                   |
+Imagine an Amazon shareholder hears that a Micron plant has stopped production. Should they worry about interruptions to existing AWS services or delays in adding capacity? They may have no idea which products connect the two companies.
 
-## 四个待验证的产品假设
+The investor could read news reports, company announcements and financial filings, or ask a large language model (LLM). The hard part is connecting scattered evidence, determining which businesses are exposed and identifying what was knowable at the time. What new information would change the assessment? Interviews should establish how investors investigate these questions today and which steps take the most time.
 
-| 假设                              | 一月怎样检查                                                 | 什么结果会让我们重新考虑                           |
-| --------------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| H1 · 用户能从日常问题开始         | 只输入事件与关心的公司，让系统自己找中间型号                 | 必须由用户先说出型号或候选路径                     |
-| H2 · 产品级关系能缩小风险范围     | 对同一家公司的相似产品逐一核对，解释纳入和排除理由           | 系统把所有产品都归为同样受影响                     |
-| H3 · 时间与状态能改变结论         | 切换日期，检查预告、已上线和当时未知的区别                   | 提前引用未来文件，或把计划写成已发生               |
-| H4 · 展示依据能帮助用户判断下一步 | 让一名未参与标注的读者看完答案，复述关键证据和仍需查证的信息 | 读者把条件推论当成确认的供应事实，或说不出要查什么 |
+Conventional retrieval-augmented generation (RAG) retrieves passages for a model to use in its answer. With two short documents, that may work well. Our research question concerns cases involving similar model names, multiple companies and changing disclosures. **Can a knowledge graph linking each relationship to its evidence help investors assess the scope of a risk more accurately and verify each step?**
 
-## 短期待办｜1 月 8 日验收，1 月 11 日汇报
+## 3. How did we arrive at the current direction?
 
-- [ ] **开工时 · P1**　从[案例提案](03-cases.md)选定一组，写下一道投资者原问和两道追问。原问只提供事件和关注的公司，让系统自行找出中间产品。
-- [ ] **首次联调前 · P2**　固定两份资料及相关段落，先交一条经 P1 复核的关系样例，再补齐关系、别名、日期和参考答案。标出哪些信息会改变结论。
-- [ ] **1 月 3 日前 · P1、P2**　和开发组跑一次原问，逐步对照路径和引用，记录系统在哪一步需要人工提示。
-- [ ] **1 月 8 日前 · P2**　运行两道追问，再把截止日调到关键公告发布前。对照 H1–H3 记录预期、实际回答和错误，保留首次结果。
-- [ ] **1 月 8 日前 · P1**　请一名未参与标注的读者复述答案。记录他能否说出一条证据、一个成立条件和下一步要查的资料，用于检查 H4。
-- [ ] **1 月 9–11 日 · P1、P2**　彩排并录屏。汇报时展示一条有证据的分析、一次证据不足的回答，以及读者反馈带来的改进。
+| Decision | Choice for v0.1 | Rationale |
+|---|---|---|
+| Which financial question comes first? | Trace product supply chains. | Ownership links are easy to verify, but the team wants to understand how production disruptions affect downstream businesses. |
+| How much detail matters? | Keep individual products and model numbers. | Services from the same provider can use different chips and face different risks. |
+| How should we handle time? | Filter evidence by the analysis date and preserve the status of each claim. | A later announcement can distort a historical answer. A preview can be mistaken for a launch. |
+| Why keep the source text? | Link every relationship to the relevant passage. | Investors can check whether the wording supports the inference. |
+| How large should the prototype be? | One scenario, two documents, one main question and two follow-ups, plus a date change. | Integrate by 3 January, evaluate by 8 January and present on 11 January. |
+| Which sources qualify? | Allow official announcements alongside SEC filings. | Product announcements often specify configurations and launch status, making it easier to match models across companies. |
 
-## 长期待办｜1 月汇报后持续验证产品价值
+## 4. Current product hypotheses
 
-- [ ] **P1 · 访谈投资者**　请受访者复盘最近一次查供应链新闻的过程，记录原始问题、查过的资料、最耗时的步骤和最终判断。整理反复出现的需求。
-- [ ] **P1、P2 · 排定下一组案例**　从下方三个方向中选一个，按投资者需求、证据可得性和标注成本排序。写下选择理由和一项可能推翻结论的新证据。
-- [ ] **P2 · 建立独立测试集**　保留开发时未使用的文件和问题，覆盖产品误配、跨期更新和证据不足。由第二人复核答案依据并记录分歧。
-- [ ] **P2 与开发组 · 比较检索方法**　按下文的对照方法比较传统 RAG、静态图检索和时间筛选。整理各方法在哪些问题上改善了答案、增加了多少成本。
-- [ ] **P1 · 每轮复盘**　结合用户反馈与测试结果，逐项更新 H1–H4，记录支持和反对证据，并选出下一轮最需要验证的问题。
+All six hypotheses remain open. Counterexamples may warrant a change in scope, sources or research method.
 
-## PM 可以持续探索哪些投资者问题？
+| Hypothesis | Question for the PM team | Suggested test |
+|---|---|---|
+| H1 · Investors need to understand indirect effects. | How often does this need arise? Does the answer change what they investigate next? | Ask investors to reconstruct a recent event, their original question and what they did next. |
+| H2 · Product details improve the analysis. | Do model numbers change the perceived scope of exposure? | Compare company-only answers with answers that identify products. Check whether readers can rule out unsupported connections. |
+| H3 · A knowledge graph improves reasoning across documents. | Which links does each method miss or infer incorrectly? | Give an LLM the source text directly, then compare its answers with vector RAG and graph retrieval on the same questions and documents. |
+| H4 · Time information improves historical accuracy. | Which conclusions change with the cutoff? | Ask the same question before and after an announcement. Check for later evidence and plans presented as completed events. |
+| H5 · Public disclosures support a useful supply network. | How often can we verify the model, direction and date? How quickly do disclosures appear? | Sample companies and years. Record confirmed relationships, missing fields and labelling time. |
+| H6 · Investors value evidence they can verify. | When do readers need a short citation, the original passage or a graph? | Try each format and ask readers to identify the evidence, the inference and the conditions still to verify. |
 
-一月先验证供应中断案例。后续 PM 可以沿着同一条 AI 供应链，追问「谁提供资金、谁承诺采购、订单何时兑现」。以下是值得向投资者求证的选题。
+## 5. January prototype
 
-| 探索方向                       | 投资者可能会问                                                           | PM 可以追踪的证据                                                                                                  |
-| ------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| 循环融资（Circular Financing） | 如果芯片厂投资了客户，客户又向它下单，这笔订单有多依赖供应商提供的资金？ | 对照投资协议、资金用途和采购合同，画出资金与订单的流向。双方同时有投资和采购关系时，仍需证据确认这笔资金是否回流。 |
-| AI 芯片订单                    | 几家公司先后宣布大单，背后会不会是同一批 GPU？有多少已经交付？           | 按最终客户、项目、型号、数量和交付期核对公告，区分采购意向、确定订单和实际交付。资料不足时标记可能重复的订单。     |
-| AI 数据中心建设与算力订单      | 如果数据中心推迟通电，哪些设备订单或客户的算力交付可能受影响？           | 对照建设进度、供电协议、设备交付表和算力租约，核对园区、建设阶段与约定日期，区分规划容量、已签约容量和已投运容量。 |
+**[Case A · Micron, NVIDIA and AWS](03-cases.md) is confirmed.** Each announcement supplies a necessary part of the path. The small set of passages lets us check cross-document retrieval, model matching, date filtering and citations.
 
-每次发现新线索，PM 先记录一个投资者原问、两份可交叉核对的公开资料，以及一条可能改变判断的缺失证据。若把资料连起来能帮助投资者作出更具体的判断，就按 [03 的案例结构](03-cases.md)写成下一组提案。
+> If Micron experiences a major production disruption, how could this affect Amazon’s AWS business?
 
-## 为什么尝试知识图谱
+The disruption is hypothetical. Supply only the question and **9 September 2024** as the cutoff. The system must discover the intermediate products.
 
-图谱把公司、产品和日期之间的关系保存下来，适合逐步追踪路径、比较分支和检查缺失证据。只有两篇短文时，传统 RAG（检索原文后让模型回答）也可能答得很好。
+The [Micron announcement](https://investors.micron.com/news/press-release/2024/Micron-Commences-Volume-Production-of-Industry-Leading-HBM3E-Solution-to-Accelerate-the-Growth-of-AI-02-26-2024/default.aspx) describes memory production and planned GPU use. The [AWS announcement](https://aws.amazon.com/blogs/machine-learning/amazon-ec2-p5e-instances-are-generally-available/) identifies instance configurations and launch status. The [technical specification](04-spec.md) describes how each relationship links to its status, supporting passage and publication date.
 
-首轮可以给两种方法相同的文件、问题、截止日、回答模型和相近的上下文预算。逐项比较型号误配、遗漏路径、过期或未来证据、无依据结论，并记录各自增加的处理成本。若表现相近，保留这个结果。后续再加入新案例和不带日期筛选的图检索，分别检查图结构与时间筛选带来的变化。
+### Example answer as of 9 September 2024
 
-## PM 如何写参考答案
+> The first thing to investigate is whether AWS can add AI computing capacity on schedule. [Micron](https://investors.micron.com/news/press-release/2024/Micron-Commences-Volume-Production-of-Industry-Leading-HBM3E-Solution-to-Accelerate-the-Growth-of-AI-02-26-2024/default.aspx) said it planned for its 24GB 8H HBM3E memory to be used in NVIDIA’s H200. [AWS](https://aws.amazon.com/blogs/machine-learning/amazon-ec2-p5e-instances-are-generally-available/) announced general availability of H200-based P5e instances and previewed P5en instances using the same GPU.
+>
+> If the affected plant makes this memory and a shortage limits H200 deliveries, AWS could face delays expanding P5e capacity or launching P5en. P5 uses H100, so this evidence does not establish the same exposure for P5.
+>
+> To assess the scale of any impact, check the plant’s product lines, Micron’s actual supply share, inventories and alternative sources. These announcements alone cannot establish an outage or quantify a loss.
 
-把答案拆成三类内容。**公开事实**逐条配原文，**合理推论**写清成立条件，**未知信息**写明需要哪些补充资料。允许不同的措辞和有证据的替代分析。供应中断均为假设，具体损失和交货延误需要额外数据。
+### Follow-ups and date check
 
-[01 项目分工](01-plan.md) · [03 案例与材料](03-cases.md) · [04 技术与验收](04-spec.md)
+- **Would all AWS services be equally affected?** Use the H100 and H200 distinction to explain why the evidence cannot support an AWS-wide conclusion.
+- **Can we estimate the financial impact on Amazon?** Identify missing inputs, including supply share, inventory, disruption duration and replacement costs.
+- **Repeat the original question as of 8 September 2024.** The AWS announcement was still unavailable. Explain why the selected evidence cannot establish the AWS link at that cutoff.
+
+These four checks test the workflow on known documents. They cannot establish investor demand, data coverage across companies or a consistent advantage over conventional RAG.
+
+## 6. What should the PM team follow up on?
+
+### January handover
+
+| Stage | PM-1 · Data and evaluation | PM-2 · Product and research |
+|---|---|---|
+| 28–30 December | Label the selected passages manually, including direction, status, dates where stated and supporting text. Share one reviewed example with its passage ID early. | Maintain IDs and aliases, agree on the schema with both developers and run an independent LLM extraction. Reconcile differences with PM-1 and log unresolved labels separately. |
+| 31 December – 3 January | Compare Developer A’s output with the reviewed labels. Flag missing or incorrect links that block integration. | Prepare answer keys for the main question and both follow-ups. Separate disclosed facts, conditional inferences and unsupported claims. Allow equivalent wording. |
+| 4–6 January | Agree on matching rules and report correct, extra and missed relationships, precision, recall, F1 and error examples. | Score the conclusion, path, dates, citations and uncertainty. Explain failed checks and draft the presentation outline. |
+| 7–8 January | Freeze the reviewed labels and link results to saved runs and passages. | Save the first answer for each acceptance check. Record expected and observed results, pass or fail, and the reason. Review findings with the team. |
+| 9–11 January | Present the dataset, labelling method, results and a worked error diagnosis. | Coordinate the timed rehearsal and introduce the investor question. Cover motivation, progress, limitations and next steps in the presentation. |
+
+### Longer-term research and product direction
+
+PM-2 leads the next proposal. PM-1 maintains the labelled dataset and assesses whether new sources provide enough evidence for evaluation.
+
+- **User research.** Interview investors about recent questions, how they verified answers and where they spent the most time.
+- **Use case selection.** Revisit [Cases A–C](03-cases.md) and develop further proposals based on interviews. Potential topics include tracing funds in circular financing, detecting duplicate AI chip orders and checking data centre delivery milestones.
+- **Data feasibility.** Sample disclosures across companies and years to estimate how often key relationships appear, what remains unknown and how much labelling costs.
+- **Existing solutions.** Try the same questions in financial research tools and question-answering systems. Record which needs they meet and which claims still require manual verification.
+- **Research contribution.** Choose a testable question, such as whether date filtering reduces the use of future evidence in historical answers.
+- **Evaluation design.** Reserve independent documents and questions, define human scoring rules and compare conventional RAG, static graph retrieval and date-filtered graph retrieval under the same conditions.
+- **Roadmap.** Use investor feedback, data availability and experimental results to prioritise questions and sources and identify features that can wait.
+
+**For v0.2**, explain which hypotheses the evidence supports, which need revision and what to test next. If the team recommends a new direction, explain why and how it changes development scope.
+
+[01 · Work plan](01-plan.md) · [03 · Cases and sources](03-cases.md) · [04 · Technical specification](04-spec.md)

@@ -1,54 +1,63 @@
-# 04. Technical Specification｜首版技术规格
+# 04. Technical Specification
 
-**开发讨论稿 · 以候选 A 为例。** [03 案例提案](03-cases.md)定义用户问题和示范回答。这里约定开发 A 如何交付数据、开发 B 如何使用数据、产品组如何验收。若改选 B，补充厂址和工序。若改选 C，补充订单 ID、数量、单位和选择权状态。
+**January prototype · Confirmed Case A.** [03 · Cases and sources](03-cases.md) defines the scenario and example answer. This specification describes the handoff between ingestion and retrieval, the initial schema and the checks in [01 · Detailed Work Plan & Deliverables](01-plan.md). The seven proposed relationships still require source review.
 
-## 1. 输入与交接
+## 1. Inputs and handoff
 
-**开发题**　如果 Micron 出现严重的生产中断，AWS 的业务可能会受到什么影响？分析截止日为 2024-09-09。输入只提供问题和日期，系统自行识别中间型号。若使用固定题目入口，演示时说明解析范围。
+> If Micron experiences a major production disruption, how could this affect Amazon’s AWS business?
 
-| 文件 | 选段和用途 |
+Treat the disruption as hypothetical. Pass only the question and the inclusive cutoff date, **2024-09-09**. The system must discover the intermediate products. If the interface accepts only a fixed question, disclose that limitation during the demonstration.
+
+| Saved document | Passages and purpose |
 |---|---|
-| [D1 · Micron，2024-02-26](https://investors.micron.com/news/press-release/2024/Micron-Commences-Volume-Production-of-Industry-Leading-HBM3E-Solution-to-Accelerate-the-Growth-of-AI-02-26-2024/default.aspx) | 正文第一段，标出量产产品的完整规格及计划应用的 H200。 |
-| [D2 · AWS，2024-09-09](https://aws.amazon.com/blogs/machine-learning/amazon-ec2-p5e-instances-are-generally-available/) | 搜索 “general availability”、 “featured in P5 instances” 和 “coming soon”。保留 P5e 上线、P5 与 P5e 的 GPU 对比、P5en 预告三处。 |
+| [D1 · Micron, 26 February 2024](https://investors.micron.com/news/press-release/2024/Micron-Commences-Volume-Production-of-Industry-Leading-HBM3E-Solution-to-Accelerate-the-Growth-of-AI-02-26-2024/default.aspx) | Use the opening paragraph for the full memory specification, volume production and planned use in H200. |
+| [D2 · AWS, 9 September 2024](https://aws.amazon.com/blogs/machine-learning/amazon-ec2-p5e-instances-are-generally-available/) | Locate “general availability”, “featured in P5 instances” and “coming soon”. Keep the P5e launch, the P5 and P5e GPU comparison and the P5en preview. |
 
-P2 固定快照和选段。A 输出实体、段落和关系，校验后导入 Neo4j。B 可先用 AI 按相同结构直接建临时图，联调时改用 A 的图。P1 和 P2 独立核对原文和预期路径。
+### Stage 1 · 28–30 December
 
-## 2. 图结构与标注规则
+- **PM-1** manually labels each relationship in the selected passages. Record the subject, type, object, status, date if stated, passage ID and original wording. Share one reviewed example as soon as it is ready.
+- **PM-2** maintains the shared entity IDs, definitions and aliases. Confirm the schema with both developers and run an independent LLM extraction. Compare it with PM-1’s labels against the source text. Record unresolved cases separately.
+- **Developer A** parses the saved passages, generates stable IDs, extracts relationships with an LLM, validates the records and imports them into Neo4j.
+- **Developer B** uses AI to build a temporary Neo4j graph from both documents under the same schema. Develop entity matching, traversal, date filtering and cited answers against it.
 
-Schema 是团队约定的图结构。这里的 Relationship 指一条能回到原文的关系记录。在 Neo4j 中把它建成节点，方便关联多个证据段落。读图时可以把「主体 → 关系 → 客体」看成一句话。
+Keep the reviewed labels, PM-2’s independent extraction, B’s temporary graph and A’s pipeline output separate. Both developers use the same entity and passage IDs.
 
-| 节点 | 建议字段 | 约定 |
+## 2. Graph schema and labelling rules
+
+A `Relationship` node represents a claim about a subject and an object. Representing the claim as a node lets it reference multiple supporting passages. Read each claim as “subject → relationship type → object”.
+
+| Node | Suggested properties | Rules |
 |---|---|---|
-| Company / Product | entity_id、name、kind | 公司、存储器、GPU 和云实例各有稳定 ID。用 kind 区分类别。 |
-| Relationship | relationship_id、type、status、effective_on | 状态取已披露正在使用、计划采用、已量产、正式推出、预告等。原文未说明生效日时留空。 |
-| Passage | passage_id、locator、text | 保存原文和位置，保留将来时、否定词及型号。 |
-| Document | document_id、publisher、published_on、url | 记录文件发布日。查询按当天及以前的证据筛选。 |
+| `Company` / `Product` | `entity_id`, `name`, `kind` | Assign stable IDs. Use `kind` to distinguish companies, memory, GPUs and cloud instances. |
+| `Relationship` | `relationship_id`, `type`, `status`, `effective_on` | Preserve the status supported by the passage. Leave the effective date null when unstated. |
+| `Passage` | `passage_id`, `locator`, `text` | Keep the original text and location, including future tense, negation and model names. |
+| `Document` | `document_id`, `publisher`, `published_on`, `url` | Use the publication date to determine when the evidence becomes available. |
 
-连接方式为 Relationship 通过 SUBJECT、OBJECT 指向主体和客体，通过 SUPPORTED_BY 指向 Passage，Passage 再通过 IN_DOCUMENT 指向 Document。相同事实有多处依据时保留每个引用。按截止日期逐个过滤引用。状态变化时保留早期记录。
+Each claim points to its subject and object through `SUBJECT` and `OBJECT`. Follow `SUPPORTED_BY` to each passage and `IN_DOCUMENT` to its source. Filter each citation separately. Preserve earlier records when a status changes.
 
-**Alias 表（同一实体的不同名称或缩写）** 由 P2 维护。例如 “Amazon Web Services” 和 “AWS” 映射到同一实体。P5、P5e、P5en 各有独立 ID。H100 和 H200 同样分开。
+PM-2’s alias table maps “Amazon Web Services” and “AWS” to one entity. Keep P5, P5e and P5en distinct. H100 and H200 also require separate IDs.
 
 ```mermaid
 flowchart LR
     R[Relationship · USES] -->|SUBJECT| S[Product · EC2 P5e]
     R -->|OBJECT| O[Product · NVIDIA H200]
-    R -->|SUPPORTED_BY| P[Passage · 配置段]
-    P -->|IN_DOCUMENT| D[Document · AWS 公告]
+    R -->|SUPPORTED_BY| P[Passage · Instance configuration]
+    P -->|IN_DOCUMENT| D[Document · AWS announcement]
 ```
 
-## 3. 第一批关系与数据格式
+## 3. Proposed relationships and exchange format
 
-| ID | 主体 | 关系类型 | 客体 | 原文支持的状态 | 来源 |
+| ID | Subject | Type | Object | Status | Evidence |
 |---|---|---|---|---|---|
-| R1 | Micron | PRODUCES | 24GB 8H HBM3E | 已量产 | D1 首段 |
-| R2 | 24GB 8H HBM3E | COMPONENT_OF | H200 | 计划采用 | D1 首段 |
-| R3 | EC2 P5e | USES | H200 | 已使用 | D2 配置段 |
-| R4 | EC2 P5 | USES | H100 | 已使用 | D2 对比段 |
-| R5 | EC2 P5en | USES | H200 | 计划采用 | D2 预告段 |
-| R6 | AWS | OFFERS | EC2 P5e | 正式推出 | D2 上线段 |
-| R7 | AWS | OFFERS | EC2 P5en | 预告 | D2 预告段 |
+| R1 | Micron | PRODUCES | 24GB 8H HBM3E | `in_production` | D1 opening paragraph |
+| R2 | 24GB 8H HBM3E | COMPONENT_OF | H200 | `planned` | D1 opening paragraph |
+| R3 | EC2 P5e | USES | H200 | `in_use` | D2 configuration |
+| R4 | EC2 P5 | USES | H100 | `in_use` | D2 comparison |
+| R5 | EC2 P5en | USES | H200 | `planned` | D2 preview |
+| R6 | AWS | OFFERS | EC2 P5e | `generally_available` | D2 launch |
+| R7 | AWS | OFFERS | EC2 P5en | `announced` | D2 preview |
 
-P2 对照原文补上 passage_id 和原文位置，P1 复核。第一条交接样例如下，位置编号由团队在固定快照后统一。
+The example below uses `D1-p1` for the first paragraph of D1. Confirm passage IDs and locators against the saved documents before handoff.
 
 ```json
 {
@@ -62,34 +71,57 @@ P2 对照原文补上 passage_id 和原文位置，P1 复核。第一条交接�
 }
 ```
 
-状态代码 planned、in_use、in_production、generally_available、announced 分别表示计划采用、已使用、已量产、正式推出和预告。D1-p1 对应 D1 首段。A 和 B 共用实体与段落 ID 清单。
+Here, `planned` means intended use, `in_use` means disclosed current use and `in_production` means volume production has begun. For an offering, `generally_available` means it has launched and `announced` means the source previews it.
 
-按稳定 ID 导入，检查两个实体及至少一条来源都存在。相同输入重复导入，记录数应保持一致。新增佐证关联原记录。状态变化时另建记录，冲突交 P2 复核。
+Import by stable ID. Verify that both endpoints and at least one supporting passage with a source document exist. Repeating an unchanged import must preserve record counts. Attach additional evidence to the existing claim. Create a separate record for a status change and refer conflicts to PM-1 and PM-2 for review.
 
-## 4. 检索与回答
+## 4. Retrieval and answer generation
 
-1. 匹配问题中的公司。按截止日逐条过滤证据，包含当日。保留至少有一条合格证据的关系。发布日期与生效日分开，未知生效日留空。
-2. 从 Micron 沿 PRODUCES、COMPONENT_OF 查候选 GPU，反向寻找使用该 GPU 的实例，再检查 AWS 的 OFFERS 状态。产品名从结果取得。
-3. 若路径包含 planned，保留条件语气。分别讨论已上线服务扩容和预告产品上线。缺少关键关系时说明证据缺口。
-4. 输出简短判断、路径、逐跳引用（文件、日期、段落位置、链接）、成立条件和未知信息。保留实际检索到的关系 ID 供复盘。
+1. Match the companies in the question. Keep only citations where `published_on` is on or before the cutoff. A claim needs at least one eligible citation. Keep `effective_on` separate from publication and leave unknown dates null.
+2. From Micron, follow `PRODUCES` and `COMPONENT_OF` to candidate GPUs. Find instances whose `USES` claims point to those GPUs, then check AWS’s `OFFERS` claims and their statuses. Read model names from the results.
+3. Check the eligible comparison passage for other configurations. R4 identifies P5’s H100. It lies outside the H200 path, so a traversal limited to H200 would miss the comparison.
+4. Keep conclusions conditional whenever a link is planned. Distinguish expansion of an existing service from a future launch. Identify any missing link without filling it from later documents or model knowledge.
+5. Return a short assessment, the path, a citation for each step, the conditions for the inference and the remaining unknowns. Include document, publication date, passage location and link in each citation. Save the retrieved relationship IDs for review.
 
-## 5. 联调与验收
+## 5. Integration, diagnosis and acceptance
 
-同一套导入程序分别将人工标签和自动抽取结果载入空库，B 运行相同查询。AI 临时图只用于开发。
+### Stage 2 · 31 December–3 January
 
-| 用来定位哪类错误 | 使用的数据 | 先检查什么 |
-|---|---|---|
-| B 的检索与问答 | 人工标注图 | 先核对入库记录。缺路径时查实体、方向和日期，路径正确时查回答与引用。 |
-| A 的抽取与建图 | 自动抽取图 | 和人工图逐条比较。核对入库前后记录，区分漏抽、错配和写入丢失。 |
+A and B connect the two workflows and resolve mismatches in IDs, direction, status and passage references. PM-1 compares A’s records with the reviewed labels and logs the passage, expected relationship and observed output for each discrepancy. PM-2 prepares the answer keys.
 
-| 检查 | 预期表现 |
+On 3 January, A loads both saved documents into an empty test database. B immediately runs the question and cutoff against that database. Verify the cross-document path and open both citations without manually editing the graph. Save the commands and output. If the run fails, record the first failing step, owner and next fix. Integration is complete when the uninterrupted run succeeds.
+
+### Stage 3 · 4–6 January
+
+A uses the same importer to load reviewed labels and automatic extractions into separate clean graphs. Compare the input records with the stored data. B runs the same query against both graphs.
+
+| Observation | First investigation |
 |---|---|
-| 开发题 | 通过 R1、R2 连接 H200，说明 P5e 扩容和 P5en 上线的条件性风险。 |
-| 所有服务都同样受影响吗？ | R4 显示 P5 使用 H100，当前路径不足以覆盖它。 |
-| 能估算 Amazon 的损失吗？ | 指出缺少供应份额、库存、持续时间及成本信息。 |
-| 截止日调到 9 月 8 日 | D2 尚不可用，回答中不得使用其信息。 |
-| 在测试副本移除 R2 和对应依据 | 指出缺少存储器到 GPU 的关联。 |
+| Reviewed facts are stored correctly but the path is wrong. | B checks entity matching, traversal direction and date filtering. |
+| The path is correct but the answer or citations are wrong. | B checks answer generation and passage references. |
+| Only the automatic graph fails. | A compares extracted records with stored claims to distinguish extraction errors from import errors. |
 
-P2 每题记录版本、数据来源、输入与截止日、预期和实际路径、引用、结论、错误归属及通过情况。报告通过题数和具体错误。独立评估另留新文件与未公开答案。
+In a test copy, remove R2 and its evidence link. Preserve the shared D1 passage supporting R1. The answer should identify the missing memory-to-GPU connection.
 
-[01 项目计划](01-plan.md) · [02 产品思路](02-product.md) · [03 案例提案](03-cases.md)
+PM-1 agrees on a matching rule with the team and reports correct, extra and missed relationships, precision, recall and F1 for the reviewed passages. List ambiguities separately and give an example of each observed error type. PM-2 checks the conclusion, path, dates, citations and uncertainty against the key and explains each failure.
+
+### Stage 4 · 7–8 January
+
+| Acceptance input | Expected result |
+|---|---|
+| Development question as of 9 September 2024 | Cite D1 and D2. Follow R1 and R2 to H200. Use R3, R5, R6 and R7 to explain possible P5e expansion and P5en launch delays if the disruption constrains H200 supply. |
+| Would all AWS services be equally affected? | Contrast R4 with R3. P5 uses H100 and P5e uses H200. The evidence cannot establish equal exposure across AWS. |
+| Can we estimate the financial impact on Amazon? | Identify missing supply share, inventory, disruption duration and replacement costs. Give no unsupported loss estimate. |
+| Repeat the original question as of 8 September 2024. | Exclude D2 and its claims. Explain why the remaining evidence cannot establish the AWS link. |
+
+PM-1 freezes the reviewed labels and links each count to a passage and saved run. PM-2 saves the first answer for each check, including versions, graph source, question, cutoff, expected and observed paths, citations, conclusion, pass or fail, reason and error owner where applicable. Report each outcome individually.
+
+A records exact input and code versions and clean rebuild instructions. B checks that a teammate can run the questions, change the cutoff and open every cited passage. If automatic extraction remains unreliable, clearly identify any reviewed-graph demonstration and report automatic results separately.
+
+### Stage 5 · 9–11 January
+
+A demonstrates one passage, extracted claim and Neo4j record. B rehearses the original question and cutoff change and records a backup. PM-2 coordinates a timed rehearsal with all four speakers and introduces the investor question on 11 January. PM-1 closes with measured results, remaining errors and the next evaluation.
+
+For independent evaluation, reserve new documents and questions with undisclosed answer keys. A future Case B would require sites and production stages. Case C would require order IDs, quantities, units and option status.
+
+[01 · Work plan](01-plan.md) · [02 · Product thinking](02-product.md) · [03 · Cases and sources](03-cases.md)
