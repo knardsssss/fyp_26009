@@ -1,0 +1,30 @@
+name: fyp-26009
+x-neo4j: &neo4j
+  image: neo4j:5.26-community
+  environment:
+    NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in integration/.env}"
+  healthcheck:
+    test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1' >/dev/null"]
+    interval: 10s
+    timeout: 8s
+    retries: 12
+    start_period: 30s
+
+services:
+  ingestion-dev:
+    <<: *neo4j
+    ports: ["127.0.0.1:7475:7474", "127.0.0.1:7688:7687"]
+    volumes: ["ingestion-data:/data"]
+  retrieval-dev:
+    <<: *neo4j
+    ports: ["127.0.0.1:7476:7474", "127.0.0.1:7689:7687"]
+    volumes: ["retrieval-data:/data"]
+  integration:
+    <<: *neo4j
+    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]
+    volumes: ["integration-data:/data"]
+
+volumes:
+  ingestion-data:
+  retrieval-data:
+  integration-data:

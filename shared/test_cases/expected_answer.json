@@ -1,0 +1,94 @@
+{
+  "acceptance": [
+    {
+      "case_id": "development",
+      "input": {
+        "question": "If Micron experiences a major production disruption, how could this affect Amazon’s AWS business?",
+        "cutoff": "2024-09-09"
+      },
+      "reference_relationship_ids": [
+        "R1",
+        "R2",
+        "R3",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "required_points": [
+        "Micron produces 24GB 8H HBM3E. Its use in H200 was planned.",
+        "P5e was available with H200. AWS previewed P5en with H200.",
+        "If the plant makes this memory and the disruption limits H200 supply, P5e expansion and the P5en launch could be delayed.",
+        "Cite both announcements and identify missing supply and inventory evidence."
+      ],
+      "unsupported_claims": [
+        "Confirmed outage",
+        "Micron supplies every AWS H200"
+      ]
+    },
+    {
+      "case_id": "scope",
+      "input": {
+        "question": "Would all AWS services be equally affected?",
+        "cutoff": "2024-09-09"
+      },
+      "reference_relationship_ids": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "required_points": [
+        "P5 uses H100. P5e uses H200.",
+        "This path cannot establish equal exposure across AWS."
+      ],
+      "unsupported_claims": [
+        "All AWS services are affected",
+        "P5 is immune to every supply disruption"
+      ]
+    },
+    {
+      "case_id": "financial",
+      "input": {
+        "question": "Can we estimate the financial impact on Amazon?",
+        "cutoff": "2024-09-09"
+      },
+      "reference_relationship_ids": [
+        "R1",
+        "R2",
+        "R3",
+        "R6"
+      ],
+      "required_points": [
+        "No reliable loss estimate follows from these disclosures.",
+        "Missing inputs include supply share, inventory, disruption duration and replacement costs."
+      ],
+      "unsupported_claims": [
+        "A numerical loss estimate"
+      ]
+    },
+    {
+      "case_id": "earlier",
+      "input": {
+        "question": "If Micron experiences a major production disruption, how could this affect Amazon’s AWS business?",
+        "cutoff": "2024-09-08"
+      },
+      "reference_relationship_ids": [
+        "R1",
+        "R2"
+      ],
+      "required_points": [
+        "The eligible evidence stops at planned memory use in H200. No eligible evidence completes the AWS link."
+      ],
+      "unsupported_claims": [
+        "Any fact or citation taken from D2"
+      ]
+    }
+  ],
+  "diagnostic": {
+    "case_id": "missing-link",
+    "copy_of": "development",
+    "remove_relationship_id": "R2",
+    "preserve_passage_id": "D1-p1",
+    "expected": "Identify the missing memory-to-GPU link. Do not infer the complete path."
+  }
+}

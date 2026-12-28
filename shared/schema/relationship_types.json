@@ -1,0 +1,32 @@
+{
+  "PRODUCES": {
+    "subject_kind": "company",
+    "object_kind": "memory",
+    "statuses": [
+      "in_production"
+    ]
+  },
+  "COMPONENT_OF": {
+    "subject_kind": "memory",
+    "object_kind": "gpu",
+    "statuses": [
+      "planned"
+    ]
+  },
+  "USES": {
+    "subject_kind": "instance",
+    "object_kind": "gpu",
+    "statuses": [
+      "in_use",
+      "planned"
+    ]
+  },
+  "OFFERS": {
+    "subject_kind": "company",
+    "object_kind": "instance",
+    "statuses": [
+      "generally_available",
+      "announced"
+    ]
+  }
+}

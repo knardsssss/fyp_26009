@@ -1,0 +1,43 @@
+{
+  "documents": [
+    {
+      "document_id": "D1",
+      "publisher": "Micron",
+      "published_on": "2024-02-26",
+      "url": "https://investors.micron.com/news/press-release/2024/Micron-Commences-Volume-Production-of-Industry-Leading-HBM3E-Solution-to-Accelerate-the-Growth-of-AI-02-26-2024/default.aspx"
+    },
+    {
+      "document_id": "D2",
+      "publisher": "AWS",
+      "published_on": "2024-09-09",
+      "url": "https://aws.amazon.com/blogs/machine-learning/amazon-ec2-p5e-instances-are-generally-available/"
+    }
+  ],
+  "passage_targets": [
+    {
+      "passage_id": "D1-p1",
+      "document_id": "D1",
+      "locator": "Opening body paragraph on volume production and planned GPU use"
+    },
+    {
+      "passage_id": "D2-launch",
+      "document_id": "D2",
+      "locator": "P5e general availability announcement"
+    },
+    {
+      "passage_id": "D2-config",
+      "document_id": "D2",
+      "locator": "P5e GPU configuration"
+    },
+    {
+      "passage_id": "D2-compare",
+      "document_id": "D2",
+      "locator": "Comparison with the GPU featured in P5 instances"
+    },
+    {
+      "passage_id": "D2-preview",
+      "document_id": "D2",
+      "locator": "Coming soon paragraph on P5en"
+    }
+  ]
+}

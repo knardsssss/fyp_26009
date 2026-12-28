@@ -1,0 +1,89 @@
+[
+  {
+    "entity_id": "micron",
+    "name": "Micron Technology",
+    "kind": "company",
+    "aliases": [
+      "Micron",
+      "Micron Technology, Inc."
+    ]
+  },
+  {
+    "entity_id": "amazon",
+    "name": "Amazon",
+    "kind": "company",
+    "aliases": [
+      "Amazon.com, Inc."
+    ]
+  },
+  {
+    "entity_id": "aws",
+    "name": "Amazon Web Services",
+    "kind": "company",
+    "aliases": [
+      "AWS"
+    ]
+  },
+  {
+    "entity_id": "nvidia",
+    "name": "NVIDIA",
+    "kind": "company",
+    "aliases": [
+      "NVIDIA Corporation"
+    ]
+  },
+  {
+    "entity_id": "micron-hbm3e-24gb-8h",
+    "name": "Micron 24GB 8H HBM3E",
+    "kind": "memory",
+    "aliases": [
+      "24GB 8H HBM3E",
+      "24 GB 8H HBM3E"
+    ]
+  },
+  {
+    "entity_id": "nvidia-h200",
+    "name": "NVIDIA H200",
+    "kind": "gpu",
+    "aliases": [
+      "H200",
+      "NVIDIA H200 Tensor Core GPU"
+    ]
+  },
+  {
+    "entity_id": "nvidia-h100",
+    "name": "NVIDIA H100",
+    "kind": "gpu",
+    "aliases": [
+      "H100",
+      "NVIDIA H100 Tensor Core GPU"
+    ]
+  },
+  {
+    "entity_id": "ec2-p5",
+    "name": "EC2 P5",
+    "kind": "instance",
+    "aliases": [
+      "P5",
+      "Amazon EC2 P5"
+    ]
+  },
+  {
+    "entity_id": "ec2-p5e",
+    "name": "EC2 P5e",
+    "kind": "instance",
+    "aliases": [
+      "P5e",
+      "Amazon EC2 P5e"
+    ]
+  },
+  {
+    "entity_id": "ec2-p5en",
+    "name": "EC2 P5en",
+    "kind": "instance",
+    "aliases": [
+      "P5en",
+      "Amazon EC2 P5en"
+    ]
+  }
+]

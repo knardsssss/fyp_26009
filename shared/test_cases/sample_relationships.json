@@ -1,0 +1,79 @@
+[
+  {
+    "relationship_id": "R1",
+    "subject_id": "micron",
+    "type": "PRODUCES",
+    "object_id": "micron-hbm3e-24gb-8h",
+    "status": "in_production",
+    "effective_on": null,
+    "evidence_passage_ids": [
+      "D1-p1"
+    ]
+  },
+  {
+    "relationship_id": "R2",
+    "subject_id": "micron-hbm3e-24gb-8h",
+    "type": "COMPONENT_OF",
+    "object_id": "nvidia-h200",
+    "status": "planned",
+    "effective_on": null,
+    "evidence_passage_ids": [
+      "D1-p1"
+    ]
+  },
+  {
+    "relationship_id": "R3",
+    "subject_id": "ec2-p5e",
+    "type": "USES",
+    "object_id": "nvidia-h200",
+    "status": "in_use",
+    "effective_on": null,
+    "evidence_passage_ids": [
+      "D2-config"
+    ]
+  },
+  {
+    "relationship_id": "R4",
+    "subject_id": "ec2-p5",
+    "type": "USES",
+    "object_id": "nvidia-h100",
+    "status": "in_use",
+    "effective_on": null,
+    "evidence_passage_ids": [
+      "D2-compare"
+    ]
+  },
+  {
+    "relationship_id": "R5",
+    "subject_id": "ec2-p5en",
+    "type": "USES",
+    "object_id": "nvidia-h200",
+    "status": "planned",
+    "effective_on": null,
+    "evidence_passage_ids": [
+      "D2-preview"
+    ]
+  },
+  {
+    "relationship_id": "R6",
+    "subject_id": "aws",
+    "type": "OFFERS",
+    "object_id": "ec2-p5e",
+    "status": "generally_available",
+    "effective_on": null,
+    "evidence_passage_ids": [
+      "D2-launch"
+    ]
+  },
+  {
+    "relationship_id": "R7",
+    "subject_id": "aws",
+    "type": "OFFERS",
+    "object_id": "ec2-p5en",
+    "status": "announced",
+    "effective_on": null,
+    "evidence_passage_ids": [
+      "D2-preview"
+    ]
+  }
+]
