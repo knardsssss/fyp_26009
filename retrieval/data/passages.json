@@ -1,0 +1,32 @@
+[
+  {
+    "passage_id": "D1-p1",
+    "document_id": "D1",
+    "locator": "Opening body paragraph beginning “BOISE, Idaho”",
+    "text": "BOISE, Idaho, Feb. 26, 2024 (GLOBE NEWSWIRE) -- Micron Technology, Inc. (Nasdaq: MU), a global leader in memory and storage solutions, today announced it has begun volume production of its HBM3E (High Bandwidth Memory 3E) solution. Micron’s 24GB 8H HBM3E will be part of NVIDIA H200 Tensor Core GPUs, which will begin shipping in the second calendar quarter of 2024."
+  },
+  {
+    "passage_id": "D2-launch",
+    "document_id": "D2",
+    "locator": "Introduction, paragraph 5",
+    "text": "To address customer needs for high performance and scalability in deep learning, generative AI, and HPC workloads, we are happy to announce the general availability of Amazon Elastic Compute Cloud (Amazon EC2) P5e instances, powered by NVIDIA H200 Tensor Core GPUs. AWS is the first leading cloud provider to offer the H200 GPU in production. Additionally, we are announcing that P5en instances, a network optimized variant of P5e instances, are coming soon."
+  },
+  {
+    "passage_id": "D2-compare",
+    "document_id": "D2",
+    "locator": "EC2 P5e instances overview, paragraph 1",
+    "text": "P5e instances are powered by NVIDIA H200 GPUs with 1.7 times more GPU memory capacity and 1.5 times faster GPU memory bandwidth as compared to NVIDIA H100 Tensor Core GPUs featured in P5 instances."
+  },
+  {
+    "passage_id": "D2-config",
+    "document_id": "D2",
+    "locator": "EC2 P5e instances overview, paragraph 2",
+    "text": "P5e instances incorporate 8 NVIDIA H200 GPUs with 1128 GB of high bandwidth GPU memory, 3rd Gen AMD EPYC processors, 2 TiB of system memory, and 30 TB of local NVMe storage. P5e instances also provide 3,200 Gbps of aggregate network bandwidth with support for GPUDirect RDMA, enabling lower latency and efficient scale-out performance by bypassing the CPU for internode communication."
+  },
+  {
+    "passage_id": "D2-preview",
+    "document_id": "D2",
+    "locator": "EC2 P5en instances coming soon, paragraph 2",
+    "text": "EC2 P5en instances, coming soon in 2024, can help solve these challenges. P5en instances pair the NVIDIA H200 GPUs with custom 4th Generation Intel Xeon Scalable processors, enabling PCIe Gen 5 between CPU and GPU. These instances will provide up to four times the bandwidth between CPU and GPU and lower network latency, thereby improving workload performance."
+  }
+]

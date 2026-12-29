@@ -1,5 +1,7 @@
 # Developer B · Retrieval and QA
 
+Start with the [living development plan and builder handoff](PLAN.md).
+
 Use `dev-retrieval` and [start retrieval-dev](../README.md). Put implementation
 in src/ and automated tests in tests/. This directory is a scaffold.
 
