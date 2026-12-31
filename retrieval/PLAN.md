@@ -7,11 +7,7 @@ trade-offs, demonstration results and open questions.
 
 ## Next builder handoff
 
-**Start [Milestone 2](milestones/02-question.md) now.** Build the offline
-matcher and its tests first. Then connect it to the graph reader and evidence
-store. The first useful demo takes a question and date and prints both paths
-and their supporting passages without an LLM. No shared changes are needed
-for this local sequence.
+Milestone 2 passed four offline resolution tests. Next, implement graph discovery.
 
 Developer B's [v0.2 fixture](milestones/01c-evidence-migration.md) is ready.
 See [setup and rollback](README.md#load-and-inspect-the-temporary-graph).

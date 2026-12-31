@@ -123,3 +123,11 @@ service before returning to v0.2. The new loader rejects v0.1 contents.
    test harness. Pass only the input fields to the application. Test the missing
    link on a copy. Document the query command and citation checks here.
 3. Switch the connection to integration and repeat against A’s unmodified import.
+
+### Offline entity check
+
+From the root, run `.venv/bin/python -m unittest retrieval.tests.test_question`.
+For an example, run
+`.venv/bin/python -c 'from retrieval.src.question import Resolver; print(Resolver().resolve("How would AWS be affected by Micron?"))'`.
+The matcher uses whole names, possessives and simple affect/impact cues.
+Unassigned names can be explored as unordered pairs.
