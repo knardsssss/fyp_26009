@@ -12,8 +12,8 @@ live in `tests/`.
 ## OpenRouter setup
 
 For live answers, set `OPENROUTER_API_KEY` in the ignored `retrieval/.env`
-using [the empty template](.env.example). An exported environment variable
-takes precedence. Keep the database credentials in `integration/.env`.
+using [the empty template](.env.example). The lookup order is the exported variable,
+`retrieval/.env`, then `integration/.env`. Empty values are skipped. Keep the database credentials in `integration/.env`.
 The selected model is `deepseek/deepseek-v4.1-flash`. Offline checks and
 evidence lookup require no OpenRouter key.
 
@@ -115,23 +115,6 @@ To view the preserved v0.1 database, stop the active v0.2 project and use
 `retrieval_compose -p fyp-26009 up -d --wait retrieval-dev`. Stop that
 service before returning to v0.2. The new loader rejects v0.1 contents.
 
-## Later milestones
-
-1. Accept a question and inclusive cutoff. Discover products from eligible facts.
-   Check the comparison branch separately and cite every step.
-2. Run the [acceptance cases](../shared/test_cases/expected_answer.json) in a
-   test harness. Pass only the input fields to the application. Test the missing
-   link on a copy. Document the query command and citation checks here.
-3. Switch the connection to integration and repeat against A’s unmodified import.
-
-### Offline entity check
-
-From the root, run `.venv/bin/python -m unittest retrieval.tests.test_question`.
-For an example, run
-`.venv/bin/python -c 'from retrieval.src.question import Resolver; print(Resolver().resolve("How would AWS be affected by Micron?"))'`.
-The matcher uses whole names, possessives and simple affect/impact cues.
-Unassigned names can be explored as unordered pairs.
-
 ## Ask a question
 
 Start the matching snapshot as described above. Use this command from the
@@ -149,3 +132,28 @@ invocation of the same command. Only the original question and its resolved
 roles are carried forward. Changing the date requires the matching graph.
 Paths are bounded at four claims. A partial path or a comparison alone
 cannot establish supply impact.
+
+### Generate a cited answer
+
+Omit `--evidence-only` for live generation. This sends the question, original
+question for follow-ups, selected graph facts and public evidence to
+OpenRouter and uses API credits. Use `--text` for a readable answer.
+
+```sh
+.venv/bin/python -m retrieval.src.query --cutoff 2024-09-09 --text \
+  --question "If Micron experiences a major production disruption, how could this affect Amazon's AWS business?"
+```
+
+Without either flag the command prints JSON containing the evidence trace,
+answer and generation metadata. Path arrows in text mode show traversal
+order. JSON also shows stored relationship directions. The CLI checks
+reference membership and coverage of cited paths. Human review is still
+needed for wording, assumptions and whether citations entail each statement.
+In particular, the production sentence names the memory family. The next
+sentence names the 24GB 8H variant for planned GPU use.
+
+A retrieval error exits with code 1. If generation fails, the command writes
+the retrieved evidence to stdout and a diagnostic to stderr and exits with
+code 2. Ambiguous questions and empty results skip the model. There is no
+automatic retry or fallback model. The CLI supports B's prepared fixtures.
+A's joint export and the evaluation harness remain separate work.

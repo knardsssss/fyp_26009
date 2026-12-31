@@ -1,13 +1,13 @@
 # Retrieval development plan
 
-**Stage 2 · 31 December 2026 · Developer B · dev-retrieval**
+**Stage 2 · 1 January 2027 · Developer B · feature/retrieval-answers**
 
 See the [decision log and presentation notes](plan_logs.md) for design
 trade-offs, demonstration results and open questions.
 
 ## Next builder handoff
 
-Milestone 4 passed 41 tests on each snapshot. Next, implement cited generation.
+Local milestones 2–5 complete. Review the cited answers, then coordinate the separate joint import before Milestone 6.
 
 Developer B's [v0.2 fixture](milestones/01c-evidence-migration.md) is ready.
 See [setup and rollback](README.md#load-and-inspect-the-temporary-graph).
@@ -78,10 +78,10 @@ local answer then, with two days left for joint integration.
 | Target | Deliverable | Proof before moving on |
 | --- | --- | --- |
 | Done locally | [1A/B · Original fixture](milestones/01-temporary-graph.md) and [1C · v0.2 migration](milestones/01c-evidence-migration.md) | Both local snapshots verified. A's import still pending. |
-| 31 Dec | [2 · Question and session](milestones/02-question.md) | Resolve explicit names on both dates without supplying intermediate products. |
-| 1 Jan | [3 · Paths and neighbours](milestones/03-paths.md) | Discover both AWS branches, the earlier partial path and a broken link. |
-| 2 Jan | [4 · Evidence and inspectable CLI](milestones/04-context.md) | One command returns reviewable paths, context and all linked citations. |
-| 3 Jan | [5 · Cited answers](milestones/05-answers.md) | Generate a conditional answer and verify citations. Preserve evidence-only mode. |
+| 31 Dec · local complete | [2 · Question and session](milestones/02-question.md) | Resolve explicit names on both dates without supplying intermediate products. |
+| 1 Jan · local complete | [3 · Paths and neighbours](milestones/03-paths.md) | Discover both AWS branches, the earlier partial path and a broken link. |
+| 2 Jan · local complete | [4 · Evidence and inspectable CLI](milestones/04-context.md) | One command returns reviewable paths, context and all linked citations. |
+| 3 Jan · local complete | [5 · Cited answers](milestones/05-answers.md) | Generate a conditional answer and verify citations. Preserve evidence-only mode. |
 | 4–5 Jan | [Joint run with A](milestones/05-answers.md#joint-run-by-5-january) | Run from saved documents to answer on A's unchanged export and graph. |
 | 6–8 Jan | [6 · Diagnose and evaluate](milestones/06-evaluation.md) | Freeze outputs for four cases and one diagnostic. Report results separately by dataset. |
 | 9–11 Jan | [Presentation and backup](milestones/06-evaluation.md#presentation-and-backup) | Rehearse both dates, open citations and prepare a labelled fallback. |
@@ -122,6 +122,13 @@ checklist and log the first remaining gap. Never mark a fixture pass as
 successful automatic ingestion.
 
 ## Verification log
+
+**1 Jan 2027 · Local milestones 2–5** — 49 retrieval tests passed separately
+on each prepared date (43 offline plus six live) and five shared contract
+checks passed. Restored the full snapshot. Live DeepSeek answers were
+checked separately for both dates, two follow-ups and the missing-link copy.
+See [observations and limitations](plan_logs.md#1-january-2027--local-question-to-answer-implementation).
+The joint ingestion run, PM validation and formal evaluation are outstanding.
 
 **31 Dec 2026 · Answer model** — Confirmed the OpenRouter model ID in
 the catalog. No API call or model evaluation was performed.

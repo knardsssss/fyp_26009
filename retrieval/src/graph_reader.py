@@ -1,4 +1,5 @@
 """Read claim properties from a verified graph inside the caller's read transaction."""
+
 from .seed_graph import verify_graph
 
 
@@ -16,21 +17,31 @@ class GraphReader:
     def _claims(self, predicate, ids):
         if not ids:
             return []
-        rows = self.tx.run("""
+        rows = self.tx.run(
+            """
             MATCH (s)<-[:SUBJECT]-(r:Relationship)-[:OBJECT]->(o)
-            WHERE """ + predicate + """
+            WHERE """
+            + predicate
+            + """
             RETURN properties(r) AS claim ORDER BY r.relationship_id
-        """, ids=sorted(ids))
+        """,
+            ids=sorted(ids),
+        )
         return [row["claim"] for row in rows]
 
 
 class MemoryReader:
     """Reference reader for unit tests and in-memory deletion diagnostics."""
+
     def __init__(self, batch):
         self.claims = batch["relationships"]
 
     def neighbours(self, ids):
-        return [c for c in self.claims if c["subject_id"] in ids or c["object_id"] in ids]
+        return [
+            c for c in self.claims if c["subject_id"] in ids or c["object_id"] in ids
+        ]
 
     def claims_for_passages(self, ids):
-        return [c for c in self.claims if set(c["evidence_passage_ids"]).intersection(ids)]
+        return [
+            c for c in self.claims if set(c["evidence_passage_ids"]).intersection(ids)
+        ]
