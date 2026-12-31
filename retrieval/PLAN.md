@@ -7,16 +7,18 @@ trade-offs, demonstration results and open questions.
 
 ## Next builder handoff
 
-Developer B's [v0.2 fixture migration](milestones/01c-evidence-migration.md)
-is complete. Start Milestone 2 with entity matching. The 9 September
-graph runs under Compose project `fyp-26009-v02`. See [setup and rollback](README.md#load-and-inspect-the-temporary-graph).
-The temporary schema is pinned to the isolated v0.2 draft. Coordinate
-shared adoption, A's migration and joint verification separately.
-Both developers support the January architecture, subject to PM confirmation
-and technical review. See the [agreement log](plan_logs.md) before implementing
-the proposed run interface. The seven implementation details are still open.
-Keep company recognition independent of active graph endpoints so the
-D1-only run can recognise AWS even without a supported AWS path.
+**Start [Milestone 2](milestones/02-question.md) now.** Build the offline
+matcher and its tests first. Then connect it to the graph reader and evidence
+store. The first useful demo takes a question and date and prints both paths
+and their supporting passages without an LLM. No shared changes are needed
+for this local sequence.
+
+Developer B's [v0.2 fixture](milestones/01c-evidence-migration.md) is ready.
+See [setup and rollback](README.md#load-and-inspect-the-temporary-graph).
+Use the pinned schema until shared adoption. Keep the joint connection
+separate and read-only. The [seven open decisions](plan_logs.md#31-december-2026--developer-agreement-for-january)
+affect the joint handoff. Do not invent a run file format or depend on
+sample relationship IDs. PM confirmation and technical review are pending.
 
 Read the [team plan](../docs/01-plan.md), [workflow](../docs/04-spec.md)
 and [graph contract](../shared/schema/graph_schema.md) with its linked JSON.
@@ -30,7 +32,7 @@ Markdown file under `milestones/` and link it from the implementation sequence.
 After each work session, update this handoff, tick completed tasks in the
 active milestone and record the checks run.
 
-## Stage 1 goal
+## End-to-end goal
 
 > If Micron experiences a major production disruption, how could this affect Amazon’s AWS business?
 
@@ -49,12 +51,11 @@ Use only the shared claim types `PRODUCES`, `COMPONENT_OF`, `USES` and
 `OFFERS`. Keep extra descriptive details in the cited passages. Planned
 component use alone cannot establish a direct supplier agreement.
 
-**Question intent and recall.** Collect all eligible Case A paths, partial
-paths and comparison evidence before ranking. Preserve every status and
-supporting citation. Use intent only to order results and guide emphasis.
-Avoid top-k truncation for this small graph. For unclear intent, keep the
-baseline order. Highlight plans and announcements for prospects. For impact,
-explain both expansion of existing capacity and risks to future launches.
+**Minimal deterministic baseline.** Match names, collect connecting paths
+and immediate neighbours, expand once through shared passages and resolve
+all references. Keep original direction and statuses. The answer model
+interprets the evidence. Avoid a required intent classifier, weighted
+ranking and top-k pruning. A later agent can call the same read-only tools.
 
 **Evidence policy from [the specification](../docs/04-spec.md#4-retrieval-and-answer-generation).**
 Cite the source for each claim. Explain the
@@ -72,48 +73,67 @@ or use the publication date as the date an event took effect.
 
 ## Implementation sequence
 
-Proposed starting stack: Python, the Neo4j driver and parameterised Cypher.
-Keep the temporary loader separate from the read-only query code so Stage 2
-can use Developer A’s unmodified import by changing the connection.
+### January delivery order
 
-1. [x] **[Build a disposable graph](milestones/01-temporary-graph.md).**
-   Loaded the provisional claims and verified paths and citations in
-   `retrieval-dev`. Developer A owns pipeline reproducibility.
-   - [x] **[Migrate the temporary evidence model](milestones/01c-evidence-migration.md).**
-     Verified both local snapshots. Joint integration remains pending.
-2. [ ] **Resolve the question.** Match the longest whole names or aliases,
-   ignoring case and extra whitespace. Reject ambiguous matches. Identify
-   Micron as the source and AWS as the target, keeping Amazon distinct.
-3. [ ] **Retrieve paths and evidence.** Traverse claim nodes via SUBJECT
-   and OBJECT. Follow PRODUCES and COMPONENT_OF forward, then USES and
-   OFFERS backwards. Resolve all passage IDs through the JSON store. Retain
-   partial paths for missing-link explanations. Query the comparison
-   passage separately because P5’s H100 lies outside the H200 path.
-4. [ ] **Return an inspectable result.** Include claim IDs, endpoints,
-   statuses and all linked citations with passage ID, text,
-   locator, document ID, publication date and URL. Test this result before
-   adding an LLM. Generate the assessment, conditions and unknowns from
-   retrieved evidence alone. Keep answer keys out of the application.
-5. [ ] **Verify and document.** Automate the cases below under `tests/`.
-   Add working setup, load and query commands to the module README. Open
-   both source links and check the cited wording. Record remaining gaps.
+Target dates follow the revised schedule on `main` and the v0.2 draft.
+The v0.1 plan on this branch still lists 3 January. Aim for a working
+local answer then, with two days left for joint integration.
 
-## Checks for the builder
+| Target | Deliverable | Proof before moving on |
+| --- | --- | --- |
+| Done locally | [1A/B · Original fixture](milestones/01-temporary-graph.md) and [1C · v0.2 migration](milestones/01c-evidence-migration.md) | Both local snapshots verified. A's import still pending. |
+| 31 Dec | [2 · Question and session](milestones/02-question.md) | Resolve explicit names on both dates without supplying intermediate products. |
+| 1 Jan | [3 · Paths and neighbours](milestones/03-paths.md) | Discover both AWS branches, the earlier partial path and a broken link. |
+| 2 Jan | [4 · Evidence and inspectable CLI](milestones/04-context.md) | One command returns reviewable paths, context and all linked citations. |
+| 3 Jan | [5 · Cited answers](milestones/05-answers.md) | Generate a conditional answer and verify citations. Preserve evidence-only mode. |
+| 4–5 Jan | [Joint run with A](milestones/05-answers.md#joint-run-by-5-january) | Run from saved documents to answer on A's unchanged export and graph. |
+| 6–8 Jan | [6 · Diagnose and evaluate](milestones/06-evaluation.md) | Freeze outputs for four cases and one diagnostic. Report results separately by dataset. |
+| 9–11 Jan | [Presentation and backup](milestones/06-evaluation.md#presentation-and-backup) | Rehearse both dates, open citations and prepare a labelled fallback. |
+| After baseline | [7 · Optional agent and comparison](milestones/07-agent.md) | Reuse the same tools. Evaluate against frozen inputs before drawing conclusions. |
 
-| Case | Expected observation |
-| --- | --- |
-| Intent ranking | With the same entities and cutoff, compare prospect, impact and unclear intent against unranked retrieval. Assert identical sets of paths, claim IDs and eligible citations through answer context assembly. Check both H200 paths and the H100 comparison independently on 9 September. |
-| 9 Sep 2024 | February evidence survives. Both documents support paths through planned HBM3E use in H200. Explain possible P5e expansion and P5en launch delays only if H200 supply is constrained. |
-| 8 Sep 2024, fresh session | Retain the Micron path through H200. Exclude the AWS announcement and explain the missing AWS link. |
-| One claim with earlier and later citations | Prepare two datasets and return every citation in each one. |
-| Remove the memory-to-GPU claim on a copy | Preserve the shared Micron passage and production claim. Identify the missing link without guessing the GPU. |
-| Scope and financial follow-ups | Run each from a separate copy of the original conversation. Contrast P5 and P5e. Explain why the evidence cannot establish AWS-wide exposure or a loss estimate. |
+### What can proceed in parallel
 
-Use the [acceptance file](../shared/test_cases/expected_answer.json) for
-scoring only. Sample IDs may differ from real imports. Match claim semantics
-and verify citations without hard-coding IDs or product names in queries.
+- B can build milestones 2–5 against the local fixture. Use DeepSeek V4.1
+  Flash via OpenRouter for [answer generation](milestones/05-answers.md).
+  Only live answer generation needs `OPENROUTER_API_KEY`. Keep retrieval
+  and default tests independent of model access.
+- A and B coordinate the run interface and PM review now. Once agreed,
+  validate one claim from A against its passage before the full joint run.
+  Keep schema changes on the coordinated branch and module edits local.
+- Ask PM-1 and PM-2 to prepare the evaluation rubric before seeing outputs.
+  Use [the current cases](../shared/test_cases/expected_answer.json) for
+  scoring only. Keep answer keys and fixture claims out of runtime prompts.
+- If time is short, protect the dated question, path trace, checked citations,
+  follow-ups and evaluation. Defer UI work, automatic intent classification,
+  embeddings, custom ranking and agent orchestration.
+
+### Proposed internal interfaces
+
+These are implementation seams within retrieval. They add no requirements
+to A's exchange. File names in the milestone checklists are suggestions.
+
+| Step | Input | Output |
+| --- | --- | --- |
+| Select run | Exact cutoff and configured dataset | Verified graph reader, paired evidence store and dataset identity, or an error |
+| Resolve | Question, registry, same-run session | Explicit mentions, grouped endpoints, inherited context and ambiguities |
+| Traverse | Resolved IDs and graph reader | Ordered complete and partial paths, adjacent claims and stop reasons |
+| Assemble | Paths, claim records and evidence store | Distinct claims, citations, source text and separate comparison evidence |
+| Answer | Question and validated context | Assessment, cited path, assumptions, gaps and machine-checkable references |
+| Evaluate | Saved output and independently reviewed labels | Per-case findings with error owner and evidence |
+
+Each builder should add tests, run the suites below, update the relevant
+checklist and log the first remaining gap. Never mark a fixture pass as
+successful automatic ingestion.
 
 ## Verification log
+
+**31 Dec 2026 · Answer model** — Confirmed the OpenRouter model ID in
+the catalog. No API call or model evaluation was performed.
+
+**31 Dec 2026 · Roadmap** — 24 offline retrieval tests, five current
+contract checks and 19 isolated v0.2 draft checks passed. Four opt-in live
+tests skipped. An offline planning experiment on the provisional fixture
+is described in the [decision log](plan_logs.md). Milestones 2–7 remain unimplemented.
 
 **31 Dec 2026 · Contract review** — The isolated v0.2 draft passed 19 offline
 checks. The current branch passed 24 offline retrieval tests and five v0.1

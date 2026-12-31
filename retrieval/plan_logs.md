@@ -34,6 +34,42 @@ storage-cost or retrieval-accuracy improvement was measured.
 
 See [run results](PLAN.md#verification-log) and [snapshot switching instructions](README.md#switch-snapshots-or-roll-back).
 
+## 31 December 2026 · Question-answering model
+
+**Selected, pending live validation.** Use DeepSeek V4.1 Flash via OpenRouter
+(`deepseek/deepseek-v4.1-flash`) for [Milestone 5](milestones/05-answers.md).
+Keep the same answering model across retrieval comparisons so a model change
+does not confound the results. This decision leaves the optional agent's
+exploration model open.
+
+## 31 December 2026 · Minimal retrieval baseline
+
+**Decision for the next build.** Start with deterministic alias resolution,
+bounded search, anchor neighbours and a single shared-passage expansion.
+Let the LLM assess the dated evidence. This supersedes the earlier proposal
+to classify intent and rank every path. The current two documents offer
+little basis for fitting weights. Expose the same functions later as
+read-only agent tools if evaluation warrants more exploration.
+
+**Offline planning experiment.** Starting with resolved Micron and AWS
+IDs, an in-memory traversal over the local records found both four-hop
+chains on 9 September. Together with immediate neighbours they returned
+six distinct claims, nine references and all five paragraphs. One expansion
+through shared passages returned seven claims and ten references, still
+five paragraphs. The P5/H100 comparison became an explicit claim. We did
+not measure an improvement in answer quality.
+
+On 8 September the source chain ended at H200. Omitting the component
+claim in a full-date copy ended it at memory. In that copy, the surviving
+production passage still mentions H200. A model may reconstruct the
+missing step from the wording. Check claim IDs and continuity before
+accepting a path. Show this distinction in the demonstration.
+
+This was a planning probe with known anchors. The natural-language
+pipeline, graph-backed search and joint evaluation are still pending.
+See [the build order](PLAN.md#implementation-sequence) and
+[the measurement plan](milestones/06-evaluation.md).
+
 ## 31 December 2026 · Developer agreement for January
 
 **A and B agree on the architecture, pending PM confirmation and technical
