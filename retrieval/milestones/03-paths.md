@@ -8,14 +8,14 @@ check. The new route must work with changed IDs and unrelated graph branches.
 
 ## One read-only interface
 
-- [ ] Expose `neighbours(entity_ids)` and `claims_for_passages(passage_ids)`.
+- [x] Expose `neighbours(entity_ids)` and `claims_for_passages(passage_ids)`.
   Use parameterised, read-only Cypher, batching each frontier. Only return
   complete claim records with endpoints checked against their edges.
   One logical hop crosses a claim node via SUBJECT and OBJECT.
-- [ ] Each step records start ID, claim ID, end ID and traversal direction.
+- [x] Each step records start ID, claim ID, end ID and traversal direction.
   Keep the stored subject, object, type, status and support intact. Use an
   in-memory reader over equivalent test records for fast unit tests.
-- [ ] Keep the local session restricted to `retrieval-dev`. Factor shared
+- [x] Keep the local session restricted to `retrieval-dev`. Factor shared
   read-only verification out of the seed module if useful. The later
   integration reader must never call the seeder or write to A's graph.
 
@@ -41,16 +41,16 @@ check. The new route must work with changed IDs and unrelated graph branches.
 
 ## Exit tests
 
-- [ ] On the full fixture find two four-hop paths from Micron to AWS
+- [x] On the full fixture find two four-hop paths from Micron to AWS
   without product IDs in the call. Check all six distinct path claims,
   their statuses and original directions. The H100 claim is off-path.
-- [ ] On D1 alone keep the partial chain to H200 even with AWS absent.
+- [x] On D1 alone keep the partial chain to H200 even with AWS absent.
   In a copied dataset missing the component claim, stop at memory. Never
   join a provider-side fragment to the source across a missing claim.
-- [ ] Test cycles, a longer alternative alongside a shorter path, parallel
+- [x] Test cycles, a longer alternative alongside a shorter path, parallel
   statuses, an isolate and a synthetic five-hop path. A three-hop search
   should report the bound on Case A. A four-hop search should connect it.
-- [ ] Verify identical path sets on shuffled inputs and changed claim IDs
+- [x] Verify identical path sets on shuffled inputs and changed claim IDs
   using semantic tuples for comparison. Check both live snapshots separately
   with the [switching procedure](../README.md#switch-snapshots-or-roll-back).
 

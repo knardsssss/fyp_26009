@@ -7,7 +7,7 @@ trade-offs, demonstration results and open questions.
 
 ## Next builder handoff
 
-Milestone 2 passed four offline resolution tests. Next, implement graph discovery.
+Milestone 3 passed the full-date live parity test. Recheck both snapshots with the CLI in Milestone 4.
 
 Developer B's [v0.2 fixture](milestones/01c-evidence-migration.md) is ready.
 See [setup and rollback](README.md#load-and-inspect-the-temporary-graph).
