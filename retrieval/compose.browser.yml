@@ -1,0 +1,12 @@
+# Overlay for integration/docker-compose.yml. Clients use the published host
+# port, while cypher-shell checks the internal Bolt listener from the container.
+services:
+  retrieval-dev:
+    environment:
+      NEO4J_server_bolt_advertised__address: "localhost:7689"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          cypher-shell -a bolt://localhost:7687 -u neo4j
+          -p "$${NEO4J_AUTH#*/}" 'RETURN 1' >/dev/null
