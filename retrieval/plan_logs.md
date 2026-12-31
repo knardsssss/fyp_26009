@@ -34,6 +34,34 @@ storage-cost or retrieval-accuracy improvement was measured.
 
 See [run results](PLAN.md#verification-log) and [snapshot switching instructions](README.md#switch-snapshots-or-roll-back).
 
+## 31 December 2026 · Developer agreement for January
+
+**A and B agree on the architecture, pending PM confirmation and technical
+review.** Developer A accepted controlled datasets and removal of
+`effective_on` after discussing disclosure time and relationship validity.
+The earlier entries explain the alternatives. The demo compares information
+available at two prepared dates. Dynamic filtering and validity intervals
+remain future work.
+
+A will export the four arrays to `integration/runs/<run-id>/exchange.json`.
+The importer and evidence loader will consume the same dataset. Keep a
+separate `run.json` for the horizon and dataset version. A will assign
+deterministic IDs, merge evidence for identical four-field claims, keep
+status changes separate and flag conflicts. Use isolated graphs and fresh
+conversation context for the two dates.
+
+**Open questions.** The run record schema, writer, graph verification method,
+failure handling, preparation stage, reviewed passage location and format,
+and exact ID naming rule still need agreement. The five excerpts remain
+provisional until PM-1 verifies them. The earlier proposal for a checksum
+and full graph comparison is one option.
+
+**Review finding.** A valid document ID alone did not prevent an AWS
+paragraph from being attributed to Micron in an offline test. The draft
+now checks known passage parents against the manifest and checks source
+coverage for each Case A date. These are offline tests of the proposed
+contract. Joint pipeline verification remains outstanding.
+
 ## 31 December 2026 · What does an analysis date mean?
 
 **Local v0.2 decision, shared adoption pending.** Prepare a graph and JSON

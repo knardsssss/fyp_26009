@@ -12,6 +12,9 @@ is complete. Start Milestone 2 with entity matching. The 9 September
 graph runs under Compose project `fyp-26009-v02`. See [setup and rollback](README.md#load-and-inspect-the-temporary-graph).
 The temporary schema is pinned to the isolated v0.2 draft. Coordinate
 shared adoption, A's migration and joint verification separately.
+Both developers support the January architecture, subject to PM confirmation
+and technical review. See the [agreement log](plan_logs.md) before implementing
+the proposed run interface. The seven implementation details are still open.
 Keep company recognition independent of active graph endpoints so the
 D1-only run can recognise AWS even without a supported AWS path.
 
@@ -111,6 +114,10 @@ scoring only. Sample IDs may differ from real imports. Match claim semantics
 and verify citations without hard-coding IDs or product names in queries.
 
 ## Verification log
+
+**31 Dec 2026 · Contract review** — The isolated v0.2 draft passed 19 offline
+checks. The current branch passed 24 offline retrieval tests and five v0.1
+contract checks. Four live tests were skipped. No joint import was run.
 
 **31 Dec 2026 · Decision log** — Recorded the local migration results and
 pending team decisions. All 24 offline retrieval tests and five shared checks
