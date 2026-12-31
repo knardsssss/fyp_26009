@@ -9,6 +9,14 @@ the isolated v0.2 draft. Switch to the shared schema once v0.2 lands.
 Work on `dev-retrieval`. Source code lives in `src/` and automated tests
 live in `tests/`.
 
+## OpenRouter setup
+
+For live answers, set `OPENROUTER_API_KEY` in the ignored `retrieval/.env`
+using [the empty template](.env.example). An exported environment variable
+takes precedence. Keep the database credentials in `integration/.env`.
+The selected model is `deepseek/deepseek-v4.1-flash`. Offline checks and
+evidence lookup require no OpenRouter key.
+
 ## Validate the temporary dataset
 
 From the repository root with Python 3.9 or later, run the following offline
