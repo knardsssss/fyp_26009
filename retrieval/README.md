@@ -131,3 +131,21 @@ For an example, run
 `.venv/bin/python -c 'from retrieval.src.question import Resolver; print(Resolver().resolve("How would AWS be affected by Micron?"))'`.
 The matcher uses whole names, possessives and simple affect/impact cues.
 Unassigned names can be explored as unordered pairs.
+
+## Ask a question
+
+Start the matching snapshot as described above. Use this command from the
+repository root to inspect the retrieved evidence without calling a model.
+
+```sh
+.venv/bin/python -m retrieval.src.query --cutoff 2024-09-09 \
+  --question "If Micron experiences a major production disruption, how could this affect Amazon's AWS business?" \
+  --evidence-only
+```
+
+Use `--follow-up "Would all AWS services be equally affected?"` or
+`--follow-up "Can we estimate the financial impact on Amazon?"` on a fresh
+invocation of the same command. Only the original question and its resolved
+roles are carried forward. Changing the date requires the matching graph.
+Paths are bounded at four claims. A partial path or a comparison alone
+cannot establish supply impact.
