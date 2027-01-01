@@ -81,7 +81,10 @@ def main(argv=None):
             result.update(generate(result))
         except ValueError as exc:
             print(f"Generation failed: {exc}", file=sys.stderr)
-            print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+            if args.text:
+                print("Evidence was retrieved. Run with --evidence-only to inspect it.")
+            else:
+                print(json.dumps(result, ensure_ascii=False, sort_keys=True))
             return 2
     if args.text:
         print(render_text(result))

@@ -118,8 +118,25 @@ class AnswerTests(unittest.TestCase):
     def test_incomplete_output_is_rejected(self):
         raw = self.fake([{}, {"content": ""}])
         raw["choices"][0]["finish_reason"] = "length"
-        with self.assertRaisesRegex(ValueError, "Incomplete"):
+        with self.assertRaisesRegex(ValueError, "output limit"):
             generate(self.data, lambda _: raw)
+
+    def test_text_mode_generation_error_is_readable(self):
+        with (
+            patch("retrieval.src.query.retrieve", return_value=self.data),
+            patch(
+                "retrieval.src.answer.generate", side_effect=ValueError("output limit")
+            ),
+            redirect_stdout(io.StringIO()) as out,
+            redirect_stderr(io.StringIO()) as err,
+        ):
+            self.assertEqual(
+                main(["--text", "--question", QUESTION, "--cutoff", "2024-09-09"]),
+                2,
+            )
+        self.assertIn("--evidence-only", out.getvalue())
+        self.assertNotIn('"claims"', out.getvalue())
+        self.assertIn("output limit", err.getvalue())
 
     def test_partial_cannot_reference_complete_path(self):
         early = context(load_dataset("2024-09-08"))

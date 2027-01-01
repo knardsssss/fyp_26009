@@ -152,8 +152,9 @@ needed for wording, assumptions and whether citations entail each statement.
 In particular, the production sentence names the memory family. The next
 sentence names the 24GB 8H variant for planned GPU use.
 
-A retrieval error exits with code 1. If generation fails, the command writes
-the retrieved evidence to stdout and a diagnostic to stderr and exits with
-code 2. Ambiguous questions and empty results skip the model. There is no
+A retrieval error exits with code 1. A generation error exits with code 2
+and prints a diagnostic. In JSON mode stdout still contains the evidence.
+In text mode, use `--evidence-only` to inspect the evidence separately.
+Ambiguous questions and empty results skip the model. There is no
 automatic retry or fallback model. The CLI supports B's prepared fixtures.
 A's joint export and the evaluation harness remain separate work.

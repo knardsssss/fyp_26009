@@ -9,11 +9,11 @@ from jsonschema import Draft202012Validator
 
 from .openrouter_config import CHAT_URL, MODEL, api_key
 
-VERSION = "case-a-2"
+VERSION = "case-a-3"
 SETTINGS = {
     "temperature": 0,
     "max_tokens": 6000,
-    "reasoning": {"effort": "low"},
+    "reasoning": {"enabled": False},
     "response_format": {"type": "json_object"},
 }
 PROMPT = """Act as an analyst. Answer the question in English using only the supplied evidence.
@@ -136,6 +136,10 @@ def generate(context, adapter=openrouter):
     elapsed = round(time.monotonic() - start, 3)
     try:
         choice = raw["choices"][0]
+        if choice["finish_reason"] == "length":
+            raise ValueError(
+                "DeepSeek reached its output limit before completing the answer"
+            )
         if choice["finish_reason"] != "stop":
             raise ValueError(f"Incomplete model response ({choice['finish_reason']})")
         answer = json.loads(choice["message"]["content"])
