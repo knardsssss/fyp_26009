@@ -13,33 +13,33 @@ Build `src/context.py`, `src/query.py` and their tests. Deliver the following
 
 ## Assembly order
 
-- [ ] Verify the exact graph and exchange pair before making any inference.
+- [x] Verify the exact graph and exchange pair before making any inference.
   Start with the already prepared local fixture and its active instance.
   A wrong date, wrong graph, missing reference or stale claim is an error.
   No connection between correctly loaded endpoints is a valid partial result.
-- [ ] Collect claim IDs from complete paths, partial paths and immediate
+- [x] Collect claim IDs from complete paths, partial paths and immediate
   anchor neighbours. Take the union of those claims' passage IDs once.
   Find other claims in the same graph whose support overlaps this set.
   Record the shared passage ID for each added claim. Keep these claims
   separate from dependency paths. Never expand recursively or invent an edge.
-- [ ] Check the comparison independently. If A cites only configuration
+- [x] Check the comparison independently. If A cites only configuration
   for a device, overlap alone can miss a comparison. In source documents
   already supporting a USES step, find passages naming the path instance
   and another registered instance by whole alias. Look up claims citing
   those passages. Label this fallback separately. A text mention cannot
   create a claim. Test by keeping only D2-config on P5e USES H200 and
   verifying that P5 USES H100 is still found via D2-compare.
-- [ ] Reuse [EvidenceStore.resolve](../src/evidence_store.py) on each
+- [x] Reuse [EvidenceStore.resolve](../src/evidence_store.py) on each
   selected graph claim. Keep every linked passage even for comparison claims.
   Keep all statuses and original text. Do not filter citations at query time.
   Use ID maps to store text and document metadata once. Preserve the
   many-to-many links. Two paragraphs from D2 are one publisher disclosure.
-- [ ] Return question, cutoff, dataset identity, resolved mentions, paths,
+- [x] Return question, cutoff, dataset identity, resolved mentions, paths,
   partials, comparison reasons, claim map, passage map, document map and
   diagnostics as stable JSON. Include a claim's endpoints, type, status and
   evidence IDs. Keep text, locator, publisher, URL and publication date.
   Do not pass the whole exchange, scoring keys or diagnostics to the LLM.
-- [ ] Send errors to stderr with a nonzero exit code. Keep stdout parseable.
+- [x] Send errors to stderr with a nonzero exit code. Keep stdout parseable.
   Distinguish clarification, partial evidence, no path and data failure.
   Cache only within the selected run. Document actual commands after testing.
 

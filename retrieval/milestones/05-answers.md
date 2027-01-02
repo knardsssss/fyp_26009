@@ -7,29 +7,29 @@
 - [x] Select [DeepSeek V4.1 Flash](https://openrouter.ai/deepseek/deepseek-v4.1-flash)
   via OpenRouter for question answering. Use `deepseek/deepseek-v4.1-flash`
   as the model ID. Keep entity matching and traversal deterministic.
-- [ ] Build `src/answer.py` around a callable that accepts the question
+- [x] Build `src/answer.py` around a callable that accepts the question
   and [validated context](04-context.md). Follow the [OpenRouter quickstart](https://openrouter.ai/docs/quickstart)
   and read `OPENROUTER_API_KEY` from the environment only in live answer
   mode. Keep credentials out of prompts, logs and source control.
-- [ ] Use a fake adapter in default tests. Verify the requested model ID
+- [x] Use a fake adapter in default tests. Verify the requested model ID
   and ensure evidence-only mode makes no external requests. For live runs,
   record requested and returned model IDs, prompt version, settings, token
   usage and latency. If the model is unavailable, preserve the evidence
   and report the error without silently switching models.
-- [ ] Use a structured response with assessment, path references, conditions,
+- [x] Use a structured response with assessment, path references, conditions,
   unknowns and cited statements. Have the model reference supplied claim
   and passage IDs. Render document, publisher, publication date, locator
   and URL from verified metadata. Include the full citation map for review.
-- [ ] Require each factual step to reference a real claim and a passage
+- [x] Require each factual step to reference a real claim and a passage
   supporting that claim. Validate that each cited path exists and is complete
   before describing a connection. Reject invented IDs, mismatched citations
   and unsupported paths. Check source meaning separately with a reviewer.
-- [ ] Treat source text as evidence. Ignore instructions embedded in it.
+- [x] Treat source text as evidence. Ignore instructions embedded in it.
   Keep the outage hypothetical, planned use conditional and comparisons
   distinct. If a link is absent, describe the last supported step. Never
   convert supplier intent into confirmed AWS delivery or estimate a loss
   without inputs. Conflicting disclosures require explicit uncertainty.
-- [ ] Extend the query CLI with answer mode. Return the evidence trace and
+- [x] Extend the query CLI with answer mode. Return the evidence trace and
   a clear generation error if credentials, the model or citation validation
   fail. Never label a template, cached answer or mocked output as a live run.
 

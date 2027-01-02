@@ -9,6 +9,14 @@ the isolated v0.2 draft. Switch to the shared schema once v0.2 lands.
 Work on `dev-retrieval`. Source code lives in `src/` and automated tests
 live in `tests/`.
 
+## OpenRouter setup
+
+For live answers, set `OPENROUTER_API_KEY` in the ignored `retrieval/.env`
+using [the empty template](.env.example). The lookup order is the exported variable,
+`retrieval/.env`, then `integration/.env`. Empty values are skipped. Keep the database credentials in `integration/.env`.
+The selected model is `deepseek/deepseek-v4.1-flash`. Offline checks and
+evidence lookup require no OpenRouter key.
+
 ## Validate the temporary dataset
 
 From the repository root with Python 3.9 or later, run the following offline
@@ -107,11 +115,46 @@ To view the preserved v0.1 database, stop the active v0.2 project and use
 `retrieval_compose -p fyp-26009 up -d --wait retrieval-dev`. Stop that
 service before returning to v0.2. The new loader rejects v0.1 contents.
 
-## Later milestones
+## Ask a question
 
-1. Accept a question and inclusive cutoff. Discover products from eligible facts.
-   Check the comparison branch separately and cite every step.
-2. Run the [acceptance cases](../shared/test_cases/expected_answer.json) in a
-   test harness. Pass only the input fields to the application. Test the missing
-   link on a copy. Document the query command and citation checks here.
-3. Switch the connection to integration and repeat against A’s unmodified import.
+Start the matching snapshot as described above. Use this command from the
+repository root to inspect the retrieved evidence without calling a model.
+
+```sh
+.venv/bin/python -m retrieval.src.query --cutoff 2024-09-09 \
+  --question "If Micron experiences a major production disruption, how could this affect Amazon's AWS business?" \
+  --evidence-only
+```
+
+Use `--follow-up "Would all AWS services be equally affected?"` or
+`--follow-up "Can we estimate the financial impact on Amazon?"` on a fresh
+invocation of the same command. Only the original question and its resolved
+roles are carried forward. Changing the date requires the matching graph.
+Paths are bounded at four claims. A partial path or a comparison alone
+cannot establish supply impact.
+
+### Generate a cited answer
+
+Omit `--evidence-only` for live generation. This sends the question, original
+question for follow-ups, selected graph facts and public evidence to
+OpenRouter and uses API credits. Use `--text` for a readable answer.
+
+```sh
+.venv/bin/python -m retrieval.src.query --cutoff 2024-09-09 --text \
+  --question "If Micron experiences a major production disruption, how could this affect Amazon's AWS business?"
+```
+
+Without either flag the command prints JSON containing the evidence trace,
+answer and generation metadata. Path arrows in text mode show traversal
+order. JSON also shows stored relationship directions. The CLI checks
+reference membership and coverage of cited paths. Human review is still
+needed for wording, assumptions and whether citations entail each statement.
+In particular, the production sentence names the memory family. The next
+sentence names the 24GB 8H variant for planned GPU use.
+
+A retrieval error exits with code 1. A generation error exits with code 2
+and prints a diagnostic. In JSON mode stdout still contains the evidence.
+In text mode, use `--evidence-only` to inspect the evidence separately.
+Ambiguous questions and empty results skip the model. There is no
+automatic retry or fallback model. The CLI supports B's prepared fixtures.
+A's joint export and the evaluation harness remain separate work.

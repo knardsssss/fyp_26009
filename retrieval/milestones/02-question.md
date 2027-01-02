@@ -28,21 +28,21 @@ Only graph exploration may supply unmentioned products.
 
 ## Implementation checklist
 
-- [ ] Write the example as a failing test. Index names and aliases by
+- [x] Write the example as a failing test. Index names and aliases by
   case-folded, whitespace-normalised text. Map a spelling to a set of IDs.
   Match whole mentions, use the longest overlapping match and keep original
   text spans. Treat apostrophes and punctuation as boundaries.
-- [ ] Recognise companies independently of graph membership. On 8 September
+- [x] Recognise companies independently of graph membership. On 8 September
   AWS is recognisable but disconnected. Never attach later claims or dump
   the full registry into the prompt. Leave a bare HBM3E variant unresolved.
-- [ ] Use simple, documented role cues for scenarios such as “if X … affect
+- [x] Use simple, documented role cues for scenarios such as “if X … affect
   Y” and “how would Y be affected by X”. For a possessive company before a
   named service, keep the owner as context. Preserve the user's event text.
   When roles are uncertain, search all distinct resolved pairs without
   asserting causality. A single entity requests its immediate neighbourhood.
-- [ ] Return a clarification for competing IDs or no usable entities.
+- [x] Return a clarification for competing IDs or no usable entities.
   Keep unresolved spans for review. Do not ask the LLM to guess a missing ID.
-- [ ] Keep explicit mentions separate from inherited source, target and
+- [x] Keep explicit mentions separate from inherited source, target and
   event. Support the scope and finance follow-ups in independent copies
   of the original session. Clear state on a different run or date. Never
   derive entities from an unverified generated answer.

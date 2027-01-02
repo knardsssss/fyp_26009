@@ -18,9 +18,8 @@ records test runs. The entries below summarise the decisions behind them.
    establish equal exposure across AWS, Micron's share of supply or a
    financial loss. Open [the five passages](data/passages.md) to show why.
 
-This demonstrates graph traversal and evidence lookup on Developer B's
-temporary data. The natural-language workflow and Developer A's automatic
-import still require separate demonstrations.
+The local question-to-answer CLI has been exercised on B's temporary data.
+A's automatic import still requires separate verification.
 
 | Recorded local run | Nodes | Edges | Claim-to-passage references |
 | --- | ---: | ---: | ---: |
@@ -33,6 +32,32 @@ The smaller graph reflects a change in where evidence lives. No latency,
 storage-cost or retrieval-accuracy improvement was measured.
 
 See [run results](PLAN.md#verification-log) and [snapshot switching instructions](README.md#switch-snapshots-or-roll-back).
+
+## 1 January 2027 · Local question-to-answer implementation
+
+**Implemented on feature/retrieval-answers.** Resolve explicit names first.
+Batch read-only graph exploration by frontier. Preserve all bounded paths,
+then expand one step through shared evidence. A comparison fallback checks
+other paragraphs in the same source for both instance mentions when the
+importer cites only the configuration. Full graph verification on each
+query suits this small fixture. Larger graphs will need a cheaper agreed
+identity check. No shared run format has been adopted by this code.
+
+**Observed live.** The earlier answer cited only D1 and stopped at H200.
+The first full-date response was incomplete and was rejected. After raising
+the output limit from 2,400 to 6,000 tokens and lowering reasoning effort,
+the development question and both follow-ups returned valid references.
+The model distinguished available and announced offerings, declined an
+AWS-wide inference and gave no loss estimate. On an in-memory copy without
+the component claim, it reported that missing step despite the shared
+paragraph. These calls used public fixture data and the selected OpenRouter
+model. They are development checks, not a controlled accuracy evaluation.
+
+**Limit.** Citation validation does not verify semantic entailment. A live
+answer attributed family-level production to the precise 24GB variant more
+confidently than the passage warrants. Retain the PM-1 review item and score
+this separately. Review whether the narrative explicitly addresses capacity
+expansion and launch delays before presentation.
 
 ## 31 December 2026 · Question-answering model
 
